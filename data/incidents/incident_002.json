@@ -1,0 +1,14 @@
+{
+    "id": "INC002",
+    "title": "Access Switch Port Flapping Causing Broadcast Storm",
+    "date": "2024-02-20",
+    "severity": "critical",
+    "affected_devices": ["access-sw-01", "access-sw-02", "dist-sw-01"],
+    "root_cause_category": "hardware",
+    "summary": "A faulty NIC on a server caused rapid link flapping which triggered a broadcast storm affecting the entire access layer.",
+    "timeline": "14:00 - Multiple users report slow network\n14:05 - Monitoring shows high CPU on switches\n14:10 - Identified broadcast storm on VLAN 100\n14:15 - Located source port\n14:20 - Shutdown faulty port\n14:25 - Network recovered",
+    "investigation": "1. Received alerts for high CPU on access switches\n2. show interface counters showed millions of broadcast packets\n3. Tracked to VLAN 100 using 'show mac address-table'\n4. Found rapidly flapping port on access-sw-01 Gi0/24\n5. Server team confirmed recent NIC issues on connected server",
+    "root_cause": "Faulty network interface card on server causing link state changes every few milliseconds. Each link change triggered ARP broadcasts which were amplified across the L2 domain.",
+    "resolution": "1. Shut down the faulty port immediately\n2. Server team replaced the NIC\n3. Enabled storm control on all access ports\n4. Added portfast and BPDU guard configuration",
+    "lessons": "1. Storm control should be enabled by default on access ports\n2. Link flap detection can prevent cascading failures\n3. Proper VLAN segmentation limits blast radius\n4. Automated remediation could have reduced impact time"
+}

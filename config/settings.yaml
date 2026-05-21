@@ -1,0 +1,86 @@
+# Network Observability LLM Configuration
+
+llm:
+  primary_model: "gpt-4o"
+  fast_model: "gpt-4o-mini"
+  embedding_model: "text-embedding-3-small"
+  temperature: 0.1
+  max_tokens: 4096
+
+rag:
+  graph:
+    type: "neo4j"
+    uri: "bolt://localhost:7687"
+    database: "network"
+  vector:
+    type: "chromadb"
+    persist_directory: "./data/chroma_db"
+    collection_name: "network_runbooks"
+  chunk_size: 1000
+  chunk_overlap: 200
+  top_k: 5
+
+agents:
+  control:
+    name: "Control Agent"
+    description: "Orchestrates queries and routes to specialized agents"
+  status:
+    name: "Status Agent"
+    description: "Handles L1 status checks and device queries"
+    autonomy_level: 1
+  diagnostic:
+    name: "Diagnostic Agent"
+    description: "Performs L2 root cause analysis"
+    autonomy_level: 2
+  remediation:
+    name: "Remediation Agent"
+    description: "Executes L3 remediation actions"
+    autonomy_level: 3
+    require_approval: true
+
+network:
+  eve_ng:
+    host: "192.168.1.100"
+    port: 22
+    api_port: 80
+  devices:
+    default_credentials:
+      username: "admin"
+      password: "admin"
+    ssh_timeout: 30
+    command_timeout: 60
+  supported_platforms:
+    - cisco_ios
+    - cisco_nxos
+    - arista_eos
+    - juniper_junos
+
+telemetry:
+  syslog:
+    port: 514
+    protocol: "udp"
+  snmp:
+    port: 162
+    community: "public"
+  gnmi:
+    port: 50051
+
+mcp:
+  server_port: 8080
+  tools:
+    - network_query
+    - device_status
+    - interface_check
+    - acl_analysis
+    - route_lookup
+    - config_diff
+
+ui:
+  host: "0.0.0.0"
+  port: 8000
+  websocket_port: 8001
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/network_observability.log"

@@ -1,0 +1,47 @@
+# Cisco DevNet Sandbox Configuration
+# Get current credentials from: https://devnetsandbox.cisco.com/
+
+# ============================================================
+# IMPORTANT: Always-On sandbox credentials change periodically
+# Visit the DevNet Sandbox portal to get current credentials:
+# https://devnetsandbox.cisco.com/RM/Diagram/Index/27d9747a-db48-4565-8d44-df318fce37ad
+# ============================================================
+
+devices:
+  # Update these with current sandbox credentials
+  csr1000v-sandbox:
+    hostname: "sandbox-iosxe-latest-1.cisco.com"
+    ip: "sandbox-iosxe-latest-1.cisco.com"
+    platform: "cisco_ios"
+    device_type: "router"
+    role: "core"
+    credentials:
+      # Get current credentials from DevNet portal
+      username: "developer"
+      password: "C1sco12345"
+    ports:
+      ssh: 22
+      netconf: 830
+      restconf: 443
+
+# Reservable Sandboxes (more reliable, need reservation)
+reservable_sandboxes:
+  multi_ios:
+    name: "Multi-IOS Test Network"
+    url: "https://devnetsandbox.cisco.com/RM/Diagram/Index/6b023525-4e7f-4f46-9c68-c1b7a3cc9c81"
+    description: "Multiple IOS, NX-OS, IOS-XR devices"
+    duration: "4 hours"
+    
+  modeling_labs:
+    name: "Cisco Modeling Labs"  
+    url: "https://devnetsandbox.cisco.com/RM/Diagram/Index/685f774a-a5d6-4df5-a324-3774217d0e6b"
+    description: "Build custom topologies"
+    duration: "4 hours"
+
+# Simulation mode (works offline)
+simulation:
+  enabled: true
+  devices:
+    - csr1000v-sim
+    - cat8000v-sim
+    - nexus9000v-sim

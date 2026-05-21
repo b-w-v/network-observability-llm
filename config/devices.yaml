@@ -1,0 +1,138 @@
+# EVE-NG Lab Device Inventory
+# Update IP addresses based on your EVE-NG topology
+
+devices:
+  # Core Routers
+  core-rtr-01:
+    hostname: "core-rtr-01"
+    ip: "192.168.100.1"
+    platform: "cisco_ios"
+    device_type: "router"
+    role: "core"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+      gnmi: 50051
+
+  core-rtr-02:
+    hostname: "core-rtr-02"
+    ip: "192.168.100.2"
+    platform: "cisco_ios"
+    device_type: "router"
+    role: "core"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+
+  # Distribution Switches
+  dist-sw-01:
+    hostname: "dist-sw-01"
+    ip: "192.168.100.10"
+    platform: "cisco_ios"
+    device_type: "switch"
+    role: "distribution"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+
+  dist-sw-02:
+    hostname: "dist-sw-02"
+    ip: "192.168.100.11"
+    platform: "cisco_ios"
+    device_type: "switch"
+    role: "distribution"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+
+  # Access Switches
+  access-sw-01:
+    hostname: "access-sw-01"
+    ip: "192.168.100.20"
+    platform: "cisco_ios"
+    device_type: "switch"
+    role: "access"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+
+  access-sw-02:
+    hostname: "access-sw-02"
+    ip: "192.168.100.21"
+    platform: "cisco_ios"
+    device_type: "switch"
+    role: "access"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+
+  # Firewall
+  fw-01:
+    hostname: "fw-01"
+    ip: "192.168.100.5"
+    platform: "cisco_asa"
+    device_type: "firewall"
+    role: "security"
+    credentials:
+      username: "admin"
+      password: "admin"
+    ports:
+      ssh: 22
+      snmp: 161
+
+# Topology Links
+topology:
+  links:
+    - source: "core-rtr-01"
+      source_interface: "GigabitEthernet0/0"
+      target: "core-rtr-02"
+      target_interface: "GigabitEthernet0/0"
+      link_type: "trunk"
+      
+    - source: "core-rtr-01"
+      source_interface: "GigabitEthernet0/1"
+      target: "dist-sw-01"
+      target_interface: "GigabitEthernet0/1"
+      link_type: "trunk"
+      
+    - source: "core-rtr-02"
+      source_interface: "GigabitEthernet0/1"
+      target: "dist-sw-02"
+      target_interface: "GigabitEthernet0/1"
+      link_type: "trunk"
+      
+    - source: "dist-sw-01"
+      source_interface: "GigabitEthernet0/2"
+      target: "access-sw-01"
+      target_interface: "GigabitEthernet0/1"
+      link_type: "trunk"
+      
+    - source: "dist-sw-02"
+      source_interface: "GigabitEthernet0/2"
+      target: "access-sw-02"
+      target_interface: "GigabitEthernet0/1"
+      link_type: "trunk"
+      
+    - source: "core-rtr-01"
+      source_interface: "GigabitEthernet0/2"
+      target: "fw-01"
+      target_interface: "GigabitEthernet0/0"
+      link_type: "routed"

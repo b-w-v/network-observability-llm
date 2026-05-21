@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Observability - LLM Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .chat-container { height: calc(100vh - 200px); }
+        .message-user { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .message-assistant { background: #1e293b; }
+        pre { background: #0f172a; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+        code { font-family: Monaco, Menlo, monospace; font-size: 0.9em; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <header class="mb-6">
+            <h1 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                Network Observability Assistant
+            </h1>
+            <p class="text-gray-400 mt-2">LLM-powered network troubleshooting for EVE-NG labs</p>
+        </header>
+        
+        <div class="flex gap-4 mb-4">
+            <button onclick="showDevices()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition">
+                View Devices
+            </button>
+            <button onclick="showTools()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition">
+                Available Tools
+            </button>
+            <button onclick="showArchitecture()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition">
+                Architecture
+            </button>
+        </div>
+        
+        <div id="chat-container" class="chat-container overflow-y-auto bg-gray-800 rounded-lg p-4 mb-4 space-y-4">
+            <div class="message-assistant p-4 rounded-lg">
+                <div class="text-xs text-gray-400 mb-2">System</div>
+                <div>
+                    <p class="text-lg font-semibold mb-3">Welcome to the Network Observability Demo!</p>
+                    <p class="mb-3">This system can help you with:</p>
+                    <ul class="list-disc list-inside mt-2 text-gray-300 space-y-1">
+                        <li><strong>Status Checks:</strong> "Is core-rtr-01 up?" "Show interfaces on dist-sw-01"</li>
+                        <li><strong>Diagnostics:</strong> "Why can't I reach 10.0.1.0/24?" "Analyze the ACLs"</li>
+                        <li><strong>Remediation:</strong> "Enable interface Gi0/2" "Add permit rule for HTTPS"</li>
+                    </ul>
+                    
+                    <div class="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-700">
+                        <p class="text-blue-200 font-medium">To run with full LLM capabilities:</p>
+                        <pre class="mt-2 text-sm"><code>cp .env.example .env
+# Add your OPENAI_API_KEY
+python main.py</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <form id="chat-form" class="flex gap-2">
+            <input 
+                type="text" 
+                id="query-input" 
+                placeholder="Ask about your network..."
+                class="flex-1 bg-gray-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+            <button 
+                type="submit"
+                class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors"
+            >
+                Send
+            </button>
+        </form>
+        
+        <!-- Modal -->
+        <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="modal-title" class="text-xl font-bold"></h2>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+                </div>
+                <div id="modal-content"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const chatForm = document.getElementById('chat-form');
+        const queryInput = document.getElementById('query-input');
+        
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const query = queryInput.value.trim();
+            if (!query) return;
+            
+            addMessage('user', query);
+            queryInput.value = '';
+            
+            // Simulate response
+            setTimeout(() => {
+                const response = getSimulatedResponse(query);
+                addMessage('assistant', response);
+            }, 500);
+        });
+        
+        function addMessage(type, content) {
+            const div = document.createElement('div');
+            div.className = type === 'user' 
+                ? 'message-user p-4 rounded-lg ml-8' 
+                : 'message-assistant p-4 rounded-lg mr-8';
+            div.innerHTML = `
+                <div class="text-xs text-gray-400 mb-2">${type === 'user' ? 'You' : 'Assistant (Demo)'}</div>
+                <div>${content}</div>
+            `;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        function getSimulatedResponse(query) {
+            const q = query.toLowerCase();
+            
+            if (q.includes('status') || q.includes('up') || q.includes('down')) {
+                return `<div class="space-y-2">
+                    <p><strong>Device Status Check</strong></p>
+                    <table class="w-full text-sm mt-2">
+                        <tr class="border-b border-gray-700"><td class="py-1">core-rtr-01</td><td class="text-green-400">Online</td><td>CPU: 23%</td></tr>
+                        <tr class="border-b border-gray-700"><td class="py-1">core-rtr-02</td><td class="text-green-400">Online</td><td>CPU: 18%</td></tr>
+                        <tr class="border-b border-gray-700"><td class="py-1">dist-sw-01</td><td class="text-green-400">Online</td><td>CPU: 12%</td></tr>
+                    </table>
+                    <p class="text-gray-400 text-sm mt-2">This is simulated data. Run the full system for real device queries.</p>
+                </div>`;
+            }
+            
+            if (q.includes('interface')) {
+                return `<div class="space-y-2">
+                    <p><strong>Interface Status</strong></p>
+                    <table class="w-full text-sm mt-2">
+                        <tr class="border-b border-gray-700"><td>Gi0/0</td><td class="text-green-400">up/up</td><td>10.0.0.1</td></tr>
+                        <tr class="border-b border-gray-700"><td>Gi0/1</td><td class="text-green-400">up/up</td><td>10.0.1.1</td></tr>
+                        <tr class="border-b border-gray-700"><td>Gi0/2</td><td class="text-red-400">down/down</td><td>unassigned</td></tr>
+                    </table>
+                </div>`;
+            }
+            
+            if (q.includes('why') || q.includes('diagnos') || q.includes('troubleshoot')) {
+                return `<div class="space-y-2">
+                    <p><strong>Diagnostic Analysis</strong></p>
+                    <p class="mt-2">The Diagnostic Agent would:</p>
+                    <ol class="list-decimal list-inside space-y-1 text-gray-300">
+                        <li>Check device status along the path</li>
+                        <li>Verify routing tables</li>
+                        <li>Analyze ACLs for blocked traffic</li>
+                        <li>Search runbooks for similar issues</li>
+                        <li>Find related past incidents</li>
+                    </ol>
+                    <p class="text-gray-400 text-sm mt-3">Run the full system with your OpenAI key for actual diagnosis.</p>
+                </div>`;
+            }
+            
+            return `<p>To process this query, run the full system:</p>
+                <pre class="mt-2 text-sm bg-gray-900 p-3 rounded"><code>python main.py</code></pre>
+                <p class="text-gray-400 text-sm mt-2">Make sure OPENAI_API_KEY is set in your .env file.</p>`;
+        }
+        
+        function showDevices() {
+            showModal('Network Devices (EVE-NG Lab)', `
+                <div class="space-y-2">
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>core-rtr-01</span><span class="text-gray-400">192.168.100.1 | Cisco IOS</span></div>
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>core-rtr-02</span><span class="text-gray-400">192.168.100.2 | Cisco IOS</span></div>
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>dist-sw-01</span><span class="text-gray-400">192.168.100.10 | Cisco IOS</span></div>
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>dist-sw-02</span><span class="text-gray-400">192.168.100.11 | Cisco IOS</span></div>
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>access-sw-01</span><span class="text-gray-400">192.168.100.20 | Cisco IOS</span></div>
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>access-sw-02</span><span class="text-gray-400">192.168.100.21 | Cisco IOS</span></div>
+                    <div class="p-3 bg-gray-700 rounded flex justify-between"><span>fw-01</span><span class="text-gray-400">192.168.100.5 | Cisco ASA</span></div>
+                </div>
+                <p class="text-gray-400 text-sm mt-4">Edit config/devices.yaml to match your EVE-NG lab IPs.</p>
+            `);
+        }
+        
+        function showTools() {
+            showModal('Available MCP Tools', `
+                <div class="space-y-3">
+                    <div class="p-3 bg-gray-700 rounded">
+                        <div class="font-medium text-blue-400">device_status</div>
+                        <div class="text-sm text-gray-400">Get device health, CPU, memory, uptime</div>
+                    </div>
+                    <div class="p-3 bg-gray-700 rounded">
+                        <div class="font-medium text-blue-400">interface_status</div>
+                        <div class="text-sm text-gray-400">Check interface state, errors, traffic</div>
+                    </div>
+                    <div class="p-3 bg-gray-700 rounded">
+                        <div class="font-medium text-blue-400">route_analysis</div>
+                        <div class="text-sm text-gray-400">Analyze routing table, BGP/OSPF</div>
+                    </div>
+                    <div class="p-3 bg-gray-700 rounded">
+                        <div class="font-medium text-blue-400">acl_analysis</div>
+                        <div class="text-sm text-gray-400">Analyze ACLs, simulate traffic matching</div>
+                    </div>
+                    <div class="p-3 bg-gray-700 rounded">
+                        <div class="font-medium text-blue-400">path_trace</div>
+                        <div class="text-sm text-gray-400">Trace network path between points</div>
+                    </div>
+                    <div class="p-3 bg-gray-700 rounded">
+                        <div class="font-medium text-blue-400">log_search</div>
+                        <div class="text-sm text-gray-400">Search device logs for patterns</div>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function showArchitecture() {
+            showModal('System Architecture', `
+                <pre class="text-xs bg-gray-900 p-4 rounded overflow-x-auto">
+┌─────────────────────────────────────────────┐
+│            User Interface (Chat)             │
+└─────────────────────────────────────────────┘
+                      │
+                      ▼
+┌─────────────────────────────────────────────┐
+│          Control Agent (Orchestrator)        │
+│   • Query understanding                      │
+│   • Intent classification                    │
+│   • Agent routing                            │
+└─────────────────────────────────────────────┘
+                      │
+        ┌─────────────┼─────────────┐
+        ▼             ▼             ▼
+┌───────────┐ ┌───────────┐ ┌───────────┐
+│  Status   │ │Diagnostic │ │Remediation│
+│  Agent    │ │  Agent    │ │   Agent   │
+│  (L1)     │ │  (L2)     │ │   (L3)    │
+└───────────┘ └───────────┘ └───────────┘
+                      │
+                      ▼
+┌─────────────────────────────────────────────┐
+│            Hybrid RAG System                 │
+│  ┌─────────────┐    ┌─────────────┐         │
+│  │ Graph RAG   │    │ Vector RAG  │         │
+│  │ (Topology)  │    │ (Runbooks)  │         │
+│  └─────────────┘    └─────────────┘         │
+└─────────────────────────────────────────────┘
+                      │
+                      ▼
+┌─────────────────────────────────────────────┐
+│            MCP Tool Gateway                  │
+│   Network Devices (EVE-NG / Simulator)       │
+└─────────────────────────────────────────────┘
+                </pre>
+            `);
+        }
+        
+        function showModal(title, content) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-content').innerHTML = content;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+        
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

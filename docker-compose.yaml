@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      - chromadb
+    networks:
+      - network-obs
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - network-obs
+
+  # Optional: Neo4j for production Graph RAG
+  neo4j:
+    image: neo4j:5-community
+    ports:
+      - "7474:7474"  # Browser
+      - "7687:7687"  # Bolt
+    environment:
+      - NEO4J_AUTH=neo4j/password123
+      - NEO4J_PLUGINS=["apoc"]
+    volumes:
+      - neo4j_data:/data
+    networks:
+      - network-obs
+    profiles:
+      - production
+
+  # Syslog receiver for real telemetry
+  syslog:
+    image: balabit/syslog-ng:latest
+    ports:
+      - "514:514/udp"
+      - "514:514/tcp"
+    volumes:
+      - ./logs/syslog:/var/log/syslog-ng
+    networks:
+      - network-obs
+    profiles:
+      - production
+
+networks:
+  network-obs:
+    driver: bridge
+
+volumes:
+  chroma_data:
+  neo4j_data:

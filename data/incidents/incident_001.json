@@ -1,0 +1,14 @@
+{
+    "id": "INC001",
+    "title": "Core Router BGP Session Flapping",
+    "date": "2024-01-15",
+    "severity": "high",
+    "affected_devices": ["core-rtr-01", "core-rtr-02"],
+    "root_cause_category": "memory",
+    "summary": "BGP sessions between core routers were flapping every 5-10 minutes, causing route instability across the network.",
+    "timeline": "09:00 - First BGP flap detected\n09:15 - NOC alerted\n09:30 - Investigation started\n10:00 - Root cause identified\n10:30 - Fix applied\n11:00 - Monitoring confirmed stable",
+    "investigation": "1. Checked BGP neighbor status - saw multiple session resets\n2. Verified physical connectivity - links were stable\n3. Checked CPU - normal at 25%\n4. Checked memory - found memory at 95% utilization\n5. Identified large BGP table growth from new peer\n6. Found memory leak in software version",
+    "root_cause": "Memory exhaustion caused by BGP table growth combined with a known memory leak bug in IOS version 15.4(2)T. The BGP process was being killed by the system when memory became critical.",
+    "resolution": "1. Cleared BGP soft to free memory temporarily\n2. Added route filters to reduce table size\n3. Scheduled software upgrade to patched version\n4. Added memory monitoring alerts",
+    "lessons": "1. Always monitor memory trends, not just current values\n2. Keep software versions up to date with security patches\n3. Implement proper route filtering before accepting full tables\n4. Consider BGP graceful restart to minimize impact"
+}
