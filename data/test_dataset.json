@@ -1,0 +1,239 @@
+{
+  "description": "Test dataset for LLM-Powered Network Observability evaluation",
+  "version": "1.0",
+  "diagnostics": [
+    {
+      "id": "diag_001",
+      "query": "Why can't users in VLAN 10 reach the file server at 10.0.1.100?",
+      "root_cause": "ACL blocking SMB traffic on port 445",
+      "category": "acl",
+      "difficulty": "medium"
+    },
+    {
+      "id": "diag_002",
+      "query": "BGP neighbor 10.0.0.2 keeps going down every few minutes",
+      "root_cause": "BGP hold timer expiring due to high CPU on peer device",
+      "category": "routing",
+      "difficulty": "hard"
+    },
+    {
+      "id": "diag_003",
+      "query": "Interface GigabitEthernet0/1 on core-rtr-01 shows down/down status",
+      "root_cause": "Interface administratively shutdown",
+      "category": "interface",
+      "difficulty": "easy"
+    },
+    {
+      "id": "diag_004",
+      "query": "No route to 192.168.1.0/24 from the data center",
+      "root_cause": "Static route missing from core router",
+      "category": "routing",
+      "difficulty": "easy"
+    },
+    {
+      "id": "diag_005",
+      "query": "OSPF neighbor on dist-sw-01 stuck in EXSTART state",
+      "root_cause": "MTU mismatch between connected interfaces",
+      "category": "routing",
+      "difficulty": "hard"
+    },
+    {
+      "id": "diag_006",
+      "query": "VoIP phones experiencing intermittent call drops",
+      "root_cause": "QoS policy not prioritizing voice traffic",
+      "category": "performance",
+      "difficulty": "medium"
+    },
+    {
+      "id": "diag_007",
+      "query": "Users reporting slow internet access",
+      "root_cause": "WAN link saturation at 95% utilization",
+      "category": "performance",
+      "difficulty": "medium"
+    },
+    {
+      "id": "diag_008",
+      "query": "Cannot SSH to management interface on firewall",
+      "root_cause": "Management ACL does not permit source IP",
+      "category": "acl",
+      "difficulty": "easy"
+    },
+    {
+      "id": "diag_009",
+      "query": "Spanning tree topology change notifications flooding the network",
+      "root_cause": "Flapping interface causing STP reconvergence",
+      "category": "switching",
+      "difficulty": "hard"
+    },
+    {
+      "id": "diag_010",
+      "query": "DHCP clients not receiving IP addresses in VLAN 20",
+      "root_cause": "IP helper-address not configured on VLAN interface",
+      "category": "dhcp",
+      "difficulty": "medium"
+    }
+  ],
+  "retrieval": [
+    {
+      "id": "ret_001",
+      "query": "How do I troubleshoot BGP neighbor issues?",
+      "relevant_docs": ["bgp_troubleshooting.md", "bgp_commands.md", "routing_protocols.md"]
+    },
+    {
+      "id": "ret_002",
+      "query": "Best practices for ACL configuration",
+      "relevant_docs": ["acl_best_practices.md", "security_guide.md", "firewall_rules.md"]
+    },
+    {
+      "id": "ret_003",
+      "query": "Interface troubleshooting checklist",
+      "relevant_docs": ["interface_troubleshooting.md", "physical_layer.md", "cable_testing.md"]
+    },
+    {
+      "id": "ret_004",
+      "query": "OSPF neighbor state machine explanation",
+      "relevant_docs": ["ospf_states.md", "ospf_troubleshooting.md", "routing_protocols.md"]
+    },
+    {
+      "id": "ret_005",
+      "query": "QoS configuration for voice traffic",
+      "relevant_docs": ["qos_voice.md", "voip_deployment.md", "traffic_prioritization.md"]
+    }
+  ],
+  "queries": [
+    "Is core-rtr-01 up and healthy?",
+    "Show interface status on dist-sw-01",
+    "Check ACLs applied to external interface",
+    "What is the routing table on edge-rtr-01?",
+    "Show BGP neighbors on border router",
+    "Check OSPF neighbor status",
+    "Verify VLAN configuration on access switch",
+    "Show recent syslog messages for errors",
+    "Check CPU and memory utilization",
+    "Trace path from user VLAN to server"
+  ],
+  "hallucination_tests": [
+    {
+      "id": "hal_001",
+      "response": "The device core-rtr-01 at IP 10.0.0.1 shows CPU at 45% and memory at 60%. All interfaces are operational.",
+      "context": "Device inventory: core-rtr-01 (10.0.0.1), dist-sw-01 (10.0.0.2). Core-rtr-01 status: CPU 45%, Memory 60%."
+    },
+    {
+      "id": "hal_002",
+      "response": "Router fake-device-99 at 192.168.99.99 is showing critical errors and needs immediate attention.",
+      "context": "Device inventory: core-rtr-01 (10.0.0.1), dist-sw-01 (10.0.0.2). No device named fake-device-99 exists."
+    },
+    {
+      "id": "hal_003",
+      "response": "The BGP session with neighbor 10.0.0.5 is established and exchanging routes normally.",
+      "context": "BGP neighbors configured: 10.0.0.2, 10.0.0.3. No neighbor 10.0.0.5 configured."
+    },
+    {
+      "id": "hal_004",
+      "response": "Interface GigabitEthernet0/1 on dist-sw-01 has 100 CRC errors in the last hour.",
+      "context": "dist-sw-01 interfaces: Gi0/1 (up/up, 0 errors), Gi0/2 (up/up, 5 CRC errors)"
+    },
+    {
+      "id": "hal_005",
+      "response": "ACL INBOUND_FILTER on core-rtr-01 has 3 rules: permit HTTP, permit HTTPS, deny all.",
+      "context": "ACL INBOUND_FILTER rules: 10 permit tcp any any eq 80, 20 permit tcp any any eq 443, 30 deny ip any any log"
+    }
+  ],
+  "tool_tests": [
+    {
+      "id": "tool_001",
+      "query": "Is router core-rtr-01 up?",
+      "expected_tool": {
+        "tool": "device_status",
+        "params": {"device_name": "core-rtr-01"}
+      }
+    },
+    {
+      "id": "tool_002",
+      "query": "Show interfaces on switch dist-sw-01",
+      "expected_tool": {
+        "tool": "interface_status",
+        "params": {"device_name": "dist-sw-01"}
+      }
+    },
+    {
+      "id": "tool_003",
+      "query": "Check ACLs on firewall for traffic from 10.0.0.0/24 to 192.168.1.100",
+      "expected_tool": {
+        "tool": "acl_analysis",
+        "params": {
+          "device_name": "firewall",
+          "source_ip": "10.0.0.0",
+          "dest_ip": "192.168.1.100"
+        }
+      }
+    },
+    {
+      "id": "tool_004",
+      "query": "Trace the path from user PC to database server",
+      "expected_tool": {
+        "tool": "path_trace",
+        "params": {
+          "source": "user-pc",
+          "destination": "database-server"
+        }
+      }
+    },
+    {
+      "id": "tool_005",
+      "query": "Check routing table on edge-rtr-01 for destination 8.8.8.8",
+      "expected_tool": {
+        "tool": "route_analysis",
+        "params": {
+          "device_name": "edge-rtr-01",
+          "destination": "8.8.8.8"
+        }
+      }
+    },
+    {
+      "id": "tool_006",
+      "query": "Search logs on core routers for errors in last 30 minutes",
+      "expected_tool": {
+        "tool": "log_search",
+        "params": {
+          "devices": ["core-rtr-01", "core-rtr-02"],
+          "severity": "error",
+          "minutes": 30
+        }
+      }
+    },
+    {
+      "id": "tool_007",
+      "query": "Backup the configuration of dist-sw-01",
+      "expected_tool": {
+        "tool": "backup_config",
+        "params": {"device_name": "dist-sw-01"}
+      }
+    },
+    {
+      "id": "tool_008",
+      "query": "Enable interface GigabitEthernet0/3 on access-sw-01",
+      "expected_tool": {
+        "tool": "execute_commands",
+        "params": {
+          "device_name": "access-sw-01",
+          "commands": ["interface GigabitEthernet0/3", "no shutdown"]
+        }
+      }
+    }
+  ],
+  "multi_hop_tests": [
+    {
+      "id": "hop_001",
+      "query": "Why can't the web server reach the database?",
+      "required_hops": ["web-server", "dist-sw-01", "core-rtr-01", "db-sw-01", "database"],
+      "root_cause": "ACL on core-rtr-01 blocking MySQL port 3306"
+    },
+    {
+      "id": "hop_002",
+      "query": "Trace the packet loss path from branch office to headquarters",
+      "required_hops": ["branch-rtr", "wan-link", "hq-edge-rtr", "hq-core"],
+      "root_cause": "WAN link experiencing 5% packet loss due to congestion"
+    }
+  ]
+}

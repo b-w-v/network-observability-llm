@@ -1,5 +1,9 @@
 # LLM-Powered Network Observability and Autonomous Troubleshooting
 
+**Course:** LLMs: A Hands-on Approach, CCE IISc  
+**Author:** Balasubramanian W V (wvbalan@gmail.com)  
+**Date:** May 2026
+
 A multi-agent LLM system combining Graph RAG and Vector RAG for intelligent network troubleshooting, automated root cause analysis, and guided remediation.
 
 ## Project Overview
@@ -119,6 +123,43 @@ cp .env.example .env
 python main.py
 ```
 
+## Evaluation Metrics (from Proposal Section 5)
+
+| Metric | Target | Description |
+|--------|--------|-------------|
+| **Diagnostic Accuracy** | >90% | Correct root cause identification |
+| **Retrieval Precision@5** | >85% | Relevant docs in top-5 chunks |
+| **Time to Resolution** | <30s | Query to recommendation latency |
+| **Hallucination Rate** | <5% | Fabricated network facts |
+| **Tool Accuracy** | >95% | Correct tool selection |
+
+### Run Evaluation
+
+```bash
+# Run all evaluations
+python scripts/run_evaluation.py --mode all
+
+# Run specific evaluations
+python scripts/run_evaluation.py --mode metrics
+python scripts/run_evaluation.py --mode ablations
+python scripts/run_evaluation.py --mode baselines
+```
+
+## Ablation Studies (from Proposal Section 5)
+
+1. **RAG Architecture**: Graph RAG vs Vector RAG vs Hybrid
+2. **Topology Encoding**: Adjacency list vs GNN embeddings vs Text
+3. **Learning Strategy**: Zero-shot vs Few-shot vs Fine-tuned
+4. **Context Window**: 1K vs 4K vs 8K vs 16K tokens
+5. **Chunking Strategy**: Fixed vs Semantic vs Sliding vs Recursive
+
+## Baselines (from Proposal Section 5)
+
+1. **BM25**: Keyword-based search over runbooks
+2. **Vector RAG Only**: Without graph context
+3. **Direct LLM**: No retrieval (parametric knowledge only)
+4. **Rule-based**: Traditional expert system
+
 ## Project Structure
 
 ```
@@ -155,10 +196,25 @@ network-observability-llm/
 │   │   ├── collector.py      # Event aggregator
 │   │   ├── syslog.py         # Syslog receiver
 │   │   └── snmp.py           # SNMP trap receiver
-│   └── ui/                   # Web interface
-│       └── app.py            # FastAPI application
+│   ├── ui/                   # Web interface
+│   │   └── app.py            # FastAPI application
+│   ├── evaluation/           # Evaluation framework
+│   │   ├── metrics.py        # 5 evaluation metrics
+│   │   ├── harness.py        # Evaluation harness
+│   │   ├── ablations.py      # Ablation studies
+│   │   └── baselines.py      # Baseline comparisons
+│   ├── fine_tuning/          # Fine-tuning module
+│   │   ├── data_preparation.py
+│   │   ├── openai_finetune.py
+│   │   └── evaluation.py
+│   └── techniques/           # LLM techniques
+│       ├── prompt_engineering.py
+│       ├── few_shot.py
+│       ├── chain_of_thought.py
+│       └── self_consistency.py
 ├── scripts/
 │   ├── run_demo.py           # Simulation demo
+│   ├── run_evaluation.py     # Run evaluation suite
 │   ├── load_data.py          # Load RAG data
 │   └── eve_ng_topology.py    # EVE-NG topology generator
 ├── tests/                    # Unit tests
@@ -242,4 +298,5 @@ MIT License
 
 ## Author
 
-CCE IISc - LLMs: A Hands-on Approach Course Project
+**Balasubramanian W V**  
+CCE IISc - LLMs: A Hands-on Approach Course Project (May 2026)
